@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import TaskAltIcon from '@mui/icons-material/TaskAlt';
 import {
@@ -125,9 +125,11 @@ export function InfoCard({
   children: ReactNode;
   tone?: 'default' | 'success';
 }) {
+  const titleId = useId();
   return (
     <Card
       component="section"
+      aria-labelledby={titleId}
       sx={(t) =>
         tone === 'success'
           ? {
@@ -147,7 +149,7 @@ export function InfoCard({
               {icon}
             </Box>
           ) : null}
-          <Typography variant="h4" component="h2">
+          <Typography variant="h4" component="h2" id={titleId}>
             {title}
           </Typography>
         </Stack>

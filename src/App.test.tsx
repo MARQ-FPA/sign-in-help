@@ -3,7 +3,7 @@ import { ThemeProvider } from '@mui/material';
 import { describe, expect, it } from 'vitest';
 import { mtcTheme } from './theme';
 import { App } from './App';
-import { ORGANIZATION_ID } from './config';
+import { HELP_DESK_EMAIL, HELP_DESK_PHONE, ORGANIZATION_ID, helpDeskTel } from './config';
 import { detectDevice } from './shared/device';
 
 function renderApp() {
@@ -49,9 +49,10 @@ describe('phone picker', () => {
     ).toHaveAttribute('href', expect.stringContaining('apps.apple.com'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Android' }));
-    expect(
-      within(step2).getByRole('link', { name: 'Get Workday on Google Play' }),
-    ).toHaveAttribute('href', expect.stringContaining('play.google.com'));
+    expect(within(step2).getByRole('link', { name: 'Get Workday on Google Play' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('play.google.com'),
+    );
     expect(window.localStorage.getItem('sign-in-help:device')).toBe('"android"');
   });
 
@@ -96,6 +97,24 @@ describe('help desk', () => {
   it('never shows the placeholder number from the source PDFs', () => {
     renderApp();
     expect(screen.queryByText(/XXX/)).not.toBeInTheDocument();
-    expect(screen.getByText('Contact the IT Help Desk.')).toBeInTheDocument();
+  });
+
+  it('offers tap-to-call and tap-to-email', () => {
+    renderApp();
+    const card = screen.getByRole('region', { name: 'Having trouble signing in?' });
+    expect(
+      within(card).getByRole('link', { name: `Call the IT Help Desk at ${HELP_DESK_PHONE}` }),
+    ).toHaveAttribute('href', 'tel:+15047361991');
+    expect(
+      within(card).getByRole('link', { name: `Email the IT Help Desk at ${HELP_DESK_EMAIL}` }),
+    ).toHaveAttribute('href', 'mailto:help@traustmarine.com');
+    // The sticky header keeps a second call button in reach from anywhere in the guide.
+    expect(screen.getAllByRole('link', { name: /Call the IT Help Desk/ })).toHaveLength(2);
+  });
+
+  it('builds tel: links with the US country code', () => {
+    expect(helpDeskTel('504-736-1991')).toBe('tel:+15047361991');
+    expect(helpDeskTel('(504) 736-1991')).toBe('tel:+15047361991');
+    expect(helpDeskTel('+44 20 7946 0958')).toBe('tel:+442079460958');
   });
 });

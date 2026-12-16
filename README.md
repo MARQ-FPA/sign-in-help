@@ -18,16 +18,17 @@ while they switch between apps.
 
 ## Changing the content
 
-| What                                                        | Where                                                                                         |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Organization ID, account name, help desk phone, store links | [`src/config.ts`](src/config.ts)                                                              |
-| Workday steps                                               | [`src/features/workday/WorkdayGuide.tsx`](src/features/workday/WorkdayGuide.tsx)              |
-| Authenticator (MFA) steps                                   | [`src/features/mfa/MfaGuide.tsx`](src/features/mfa/MfaGuide.tsx)                              |
-| Screenshots and their alt text                              | [`src/assets/screens/`](src/assets/screens), [`src/shared/screens.ts`](src/shared/screens.ts) |
+| What                                                          | Where                                                                                         |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Organization ID, account name, help desk contact, store links | [`src/config.ts`](src/config.ts)                                                              |
+| Workday steps                                                 | [`src/features/workday/WorkdayGuide.tsx`](src/features/workday/WorkdayGuide.tsx)              |
+| Authenticator (MFA) steps                                     | [`src/features/mfa/MfaGuide.tsx`](src/features/mfa/MfaGuide.tsx)                              |
+| Screenshots and their alt text                                | [`src/assets/screens/`](src/assets/screens), [`src/shared/screens.ts`](src/shared/screens.ts) |
 
-**Help desk phone.** The source PDFs print `(XXX) XXX-XXXX`, so
-`HELP_DESK_PHONE` is empty and the page says "Contact the IT Help Desk" with no
-number. Set it in `src/config.ts` and the page shows a tap-to-call button.
+**Help desk contact.** `HELP_DESK_PHONE` and `HELP_DESK_EMAIL` in `src/config.ts`
+drive the tap-to-call and tap-to-email buttons in each guide's help card, the call
+button in the header, and the footer. The source PDFs printed `(XXX) XXX-XXXX`; the
+real number came from IT. Set either to `''` to hide it.
 
 Screenshots are WebP, at most 900 px wide, so the whole page stays light on a vessel
 connection. Keep new ones the same way and add their real `width`/`height` in

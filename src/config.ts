@@ -10,13 +10,21 @@ export const ORGANIZATION_ID = 'canalbarge';
 export const ACCOUNT_NAME = 'Traust Marine';
 
 /**
- * Phone number for sign-in trouble, e.g. '(504) 555-0100'.
- *
- * The source PDFs still print "(XXX) XXX-XXXX", so this is empty until IT confirms
- * the real number. While it is empty the page says "contact the IT Help Desk"
- * with no number, rather than showing a placeholder.
+ * IT Help Desk contact, shown as tap-to-call and tap-to-email buttons. Either may be
+ * set to '' to hide it; with both empty the page just says "contact the IT Help Desk".
  */
-export const HELP_DESK_PHONE = '';
+export const HELP_DESK_PHONE = '504-736-1991';
+export const HELP_DESK_EMAIL = 'help@traustmarine.com';
+
+/**
+ * `tel:` link for the help desk, in international form so it dials from a phone
+ * roaming abroad: a ten-digit number is taken as US (+1), one written with `+` keeps it.
+ */
+export function helpDeskTel(phone: string = HELP_DESK_PHONE): string {
+  const digits = phone.replace(/\D/g, '');
+  if (phone.trim().startsWith('+')) return `tel:+${digits}`;
+  return `tel:${digits.length === 10 ? `+1${digits}` : digits}`;
+}
 
 export const STORE_LINKS = {
   authenticator: {

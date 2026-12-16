@@ -1,6 +1,18 @@
 import LaptopIcon from '@mui/icons-material/Laptop';
+import PhoneIcon from '@mui/icons-material/Phone';
 import SmartphoneIcon from '@mui/icons-material/Smartphone';
-import { AppBar, Box, Container, Stack, Toolbar, Typography } from '@mui/material';
+import {
+  AppBar,
+  Box,
+  Container,
+  IconButton,
+  Link,
+  Stack,
+  Toolbar,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import { HELP_DESK_EMAIL, HELP_DESK_PHONE, helpDeskTel } from './config';
 import { MfaGuide } from './features/mfa/MfaGuide';
 import { WorkdayGuide } from './features/workday/WorkdayGuide';
 import { useDevice } from './shared/device';
@@ -47,7 +59,22 @@ export function App() {
               Sign-in Help
             </Typography>
           </Stack>
-          <ColorModeToggle />
+          <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5 }}>
+            {/* Help one tap away from anywhere in a long guide: the bar is sticky. */}
+            {HELP_DESK_PHONE ? (
+              <Tooltip title={`Call the IT Help Desk: ${HELP_DESK_PHONE}`}>
+                <IconButton
+                  component="a"
+                  href={helpDeskTel()}
+                  color="inherit"
+                  aria-label={`Call the IT Help Desk at ${HELP_DESK_PHONE}`}
+                >
+                  <PhoneIcon />
+                </IconButton>
+              </Tooltip>
+            ) : null}
+            <ColorModeToggle />
+          </Stack>
         </Toolbar>
       </AppBar>
 
@@ -79,6 +106,22 @@ export function App() {
         component="footer"
         sx={{ py: 3, px: 2, textAlign: 'center', borderTop: 1, borderColor: 'divider' }}
       >
+        {HELP_DESK_PHONE || HELP_DESK_EMAIL ? (
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 0.75 }}>
+            IT Help Desk:{' '}
+            {HELP_DESK_PHONE ? (
+              <Link href={helpDeskTel()} sx={{ fontWeight: 600 }}>
+                {HELP_DESK_PHONE}
+              </Link>
+            ) : null}
+            {HELP_DESK_PHONE && HELP_DESK_EMAIL ? ' · ' : null}
+            {HELP_DESK_EMAIL ? (
+              <Link href={`mailto:${HELP_DESK_EMAIL}`} sx={{ fontWeight: 600 }}>
+                {HELP_DESK_EMAIL}
+              </Link>
+            ) : null}
+          </Typography>
+        ) : null}
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           IT user guide · Workday mobile app and Microsoft Authenticator
         </Typography>
