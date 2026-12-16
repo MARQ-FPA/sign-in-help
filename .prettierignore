@@ -1,0 +1,5 @@
+dist
+pnpm-lock.yaml
+# Verbatim copy of @marq-fpa/theme; formatted (or not) upstream.
+src/theme/*.ts
+!src/theme/index.ts
