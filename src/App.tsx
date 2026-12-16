@@ -17,7 +17,7 @@ import { MfaGuide } from './features/mfa/MfaGuide';
 import { WorkdayGuide } from './features/workday/WorkdayGuide';
 import { useDevice } from './shared/device';
 import { useGuide, type GuideId } from './shared/useGuide';
-import { CobrandLockup } from './shared/components/CobrandLockup';
+import { TraustLogo } from './shared/components/TraustLogo';
 import { ColorModeToggle } from './shared/components/ColorModeToggle';
 import { GuidePicker, type GuideOption } from './shared/components/Pickers';
 
@@ -49,7 +49,7 @@ export function App() {
             direction="row"
             sx={{ alignItems: 'center', gap: { xs: 1.25, sm: 2 }, minWidth: 0 }}
           >
-            <CobrandLockup />
+            <TraustLogo />
             <Typography
               variant="subtitle1"
               component="span"

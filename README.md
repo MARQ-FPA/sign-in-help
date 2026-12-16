@@ -37,16 +37,22 @@ connection. Keep new ones the same way and add their real `width`/`height` in
 ## Look and feel
 
 The page follows mtc-frontend: React 19, MUI 9, the Flat 2.0 `@marq-fpa/theme`
-(light, dark and system modes), and the Marquette | Canal Barge co-brand lockup. No
-Tailwind.
+(light, dark and system modes). No Tailwind. The header carries the Traust Marine
+Transportation logo.
 
 **Theme.** `src/theme/*.ts` (except `index.ts`) are verbatim copies of
 `MARQ-FPA/mtc-frontend` `packages/theme/src`; each file's header names the commit.
 They are copied rather than installed because `@marq-fpa/*` packages live in GitHub
 Packages, which needs a token even to read, and this public repo should build
 anywhere with no secrets. Do not restyle them here. To pick up a theme change, copy
-the files again from mtc-frontend and update the header commit. `CobrandLockup` and
-`ColorModeToggle` are copies of the `@marq-fpa/ui` components of the same name.
+the files again from mtc-frontend and update the header commit. `ColorModeToggle` is a
+copy of the `@marq-fpa/ui` component of the same name.
+
+**Logo.** `src/assets/brand/traust-logo.png` (and its `-dark` twin, white wordmark
+for dark mode) and `public/favicon.png` (the red badge) were cut from the logo strip
+in the source PDFs, so they are only 75 px tall: sharp at header size, but replace
+them with official artwork (ideally SVG) when marketing can supply it. Keep the
+`width`/`height` in `TraustLogo.tsx` in step with the files.
 
 ## Develop
 
