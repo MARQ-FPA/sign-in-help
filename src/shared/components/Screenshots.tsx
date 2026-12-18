@@ -21,13 +21,36 @@ function isTall(shot: Shot) {
 
 interface ScreenshotsProps {
   shots: Shot[];
-  /** `scroll` lays phone screens out in a swipeable row instead of wrapping. */
-  layout?: 'wrap' | 'scroll';
+  /**
+   * `scroll` lays phone screens out in a swipeable row instead of wrapping.
+   * `fit` shows every shot side by side, scaled to share the full width, so none is cut off.
+   */
+  layout?: 'wrap' | 'scroll' | 'fit';
 }
 
 export function Screenshots({ shots, layout = 'wrap' }: ScreenshotsProps) {
   const [open, setOpen] = useState<Shot | null>(null);
   const scroll = layout === 'scroll';
+
+  if (layout === 'fit') {
+    return (
+      <>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: `repeat(${shots.length}, minmax(0, 1fr))`,
+            gap: { xs: 1, sm: 1.5 },
+            alignItems: 'start',
+          }}
+        >
+          {shots.map((shot) => (
+            <Thumb key={shot.src} shot={shot} scroll={false} fit onOpen={() => setOpen(shot)} />
+          ))}
+        </Box>
+        <Lightbox shot={open} onClose={() => setOpen(null)} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -59,14 +82,26 @@ export function Screenshots({ shots, layout = 'wrap' }: ScreenshotsProps) {
   );
 }
 
-function Thumb({ shot, scroll, onOpen }: { shot: Shot; scroll: boolean; onOpen: () => void }) {
-  const tall = isTall(shot);
+function Thumb({
+  shot,
+  scroll,
+  fit = false,
+  onOpen,
+}: {
+  shot: Shot;
+  scroll: boolean;
+  fit?: boolean;
+  onOpen: () => void;
+}) {
+  // In a `fit` grid every shot fills its column, so treat it like a wide crop.
+  const tall = !fit && isTall(shot);
   return (
     <Box
       component="figure"
       sx={{
         m: 0,
-        flex: tall ? '0 0 auto' : '1 1 240px',
+        flex: fit ? undefined : tall ? '0 0 auto' : '1 1 240px',
+        minWidth: 0,
         maxWidth: '100%',
         scrollSnapAlign: 'start',
       }}

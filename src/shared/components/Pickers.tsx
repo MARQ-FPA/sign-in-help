@@ -41,12 +41,17 @@ export function DevicePicker({ device, detected, onChange }: DevicePickerProps) 
     <Box>
       <Typography
         id="device-picker-label"
-        variant="subtitle2"
+        variant="subtitle1"
         component="p"
-        sx={{ mb: 0.75, color: 'text.secondary' }}
+        sx={{ mb: 0.75, color: 'text.primary', fontWeight: 650 }}
       >
-        Your phone
-        {detected ? ' (detected automatically)' : ''}
+        What kind of phone do you have?
+        {detected ? (
+          <Box component="span" sx={{ fontWeight: 400, color: 'text.secondary' }}>
+            {' '}
+            (detected automatically)
+          </Box>
+        ) : null}
       </Typography>
       <ToggleButtonGroup
         exclusive

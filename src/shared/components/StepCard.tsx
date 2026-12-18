@@ -38,7 +38,8 @@ export function StepCard({
       id={`step-${id}`}
       aria-labelledby={titleId}
       sx={(t) => ({
-        scrollMarginTop: 80,
+        // Clears the sticky top bar plus the slim progress bar pinned under it.
+        scrollMarginTop: 118,
         overflow: 'visible',
         transition: t.transitions.create(['box-shadow', 'transform', 'opacity']),
         ...(isNext && {
@@ -98,19 +99,38 @@ export function StepCard({
           </Box>
         </Stack>
 
-        <Box sx={{ mt: 2, pl: BODY_INDENT, display: 'grid', gap: 2 }}>{children}</Box>
+        {/* A finished step folds up to its title so the next step moves up. */}
+        {/* Folding is instant on purpose: an animated fold shifts the page while it
+            scrolls to the next step, which leaves the reader in the wrong place. */}
+        {done ? null : (
+          <Box sx={{ mt: 2, pl: BODY_INDENT, display: 'grid', gap: 2 }}>{children}</Box>
+        )}
 
-        <Box sx={{ mt: 2.5, pl: BODY_INDENT }}>
+        <Box
+          sx={{
+            mt: done ? 1.5 : 2.5,
+            pl: BODY_INDENT,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            columnGap: 1.5,
+          }}
+        >
           <Button
             onClick={onToggle}
             aria-pressed={done}
             variant={done ? 'text' : 'outlined'}
             color={done ? 'success' : 'secondary'}
             startIcon={done ? <CheckCircleIcon /> : <RadioButtonUncheckedIcon />}
-            sx={{ width: { xs: '100%', sm: 'auto' } }}
+            sx={{ width: { xs: done ? 'auto' : '100%', sm: 'auto' } }}
           >
             {done ? `Step ${number} done` : `Mark step ${number} done`}
           </Button>
+          {done ? (
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              Tap to open this step again
+            </Typography>
+          ) : null}
         </Box>
       </CardContent>
     </Card>

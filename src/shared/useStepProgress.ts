@@ -23,26 +23,37 @@ export function useStepProgress(guideId: string, stepIds: readonly string[]) {
     [key],
   );
 
-  const toggle = useCallback(
-    (id: string) => save(done.includes(id) ? done.filter((d) => d !== id) : [...done, id]),
-    [done, save],
-  );
-
   const reset = useCallback(() => save([]), [save]);
 
   const doneSet = useMemo(() => new Set(done), [done]);
   const nextId = stepIds.find((id) => !doneSet.has(id)) ?? null;
 
-  /** Tick a step; when it becomes done, bring the next unfinished step into view. */
+  /**
+   * Tick a step; when it becomes done, bring the next unfinished step into view.
+   * A done step folds up to its title at once (StepCard), so by the next frame the
+   * layout is final and the scroll lands on the right step.
+   */
   const complete = useCallback(
     (id: string) => {
-      const wasDone = doneSet.has(id);
-      toggle(id);
-      if (wasDone) return;
+      if (doneSet.has(id)) {
+        save(done.filter((d) => d !== id));
+        return;
+      }
+      save([...done, id]);
       const after = stepIds.slice(stepIds.indexOf(id) + 1).find((s) => !doneSet.has(s));
-      if (after) window.requestAnimationFrame(() => scrollToStep(after));
+      if (after) scrollToStepSoon(after);
     },
-    [doneSet, stepIds, toggle],
+    [done, doneSet, save, stepIds],
+  );
+
+  /** For "Already have the app?" links: tick every step before `id`, then jump to it. */
+  const skipTo = useCallback(
+    (id: string) => {
+      const newlyDone = stepIds.slice(0, stepIds.indexOf(id)).filter((s) => !doneSet.has(s));
+      save([...done, ...newlyDone]);
+      scrollToStepSoon(id);
+    },
+    [done, doneSet, save, stepIds],
   );
 
   /** Props for a StepCard: its done state, whether it is next, and the toggle. */
@@ -53,7 +64,20 @@ export function useStepProgress(guideId: string, stepIds: readonly string[]) {
     onToggle: () => complete(id),
   });
 
-  return { done: doneSet, count: doneSet.size, total: stepIds.length, nextId, reset, stepProps };
+  return {
+    done: doneSet,
+    count: doneSet.size,
+    total: stepIds.length,
+    nextId,
+    reset,
+    skipTo,
+    stepProps,
+  };
+}
+
+/** Scroll after React has re-rendered, so steps that just folded are already short. */
+function scrollToStepSoon(id: string) {
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => scrollToStep(id)));
 }
 
 export function scrollToStep(id: string) {

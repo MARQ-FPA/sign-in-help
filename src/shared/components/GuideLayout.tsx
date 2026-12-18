@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import TaskAltIcon from '@mui/icons-material/TaskAlt';
 import {
@@ -41,11 +42,100 @@ export function GuideIntro({
   );
 }
 
+/** Where the slim, always-visible progress bar is placed: under the sticky top bar. */
+export const PROGRESS_SLOT_ID = 'sticky-progress-slot';
+
+/**
+ * True once the element has scrolled up behind the top bar. Below the fold or
+ * on screen it is false, so the slim bar only shows after the reader has moved on.
+ */
+function useScrolledPast<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    // Checked on every scroll rather than with an IntersectionObserver: a jump
+    // (e.g. back to the top) can skip past the element without it ever "intersecting".
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const el = ref.current;
+      // The top bar's toolbar row; the slot sits just under it.
+      const toolbar = document.getElementById(PROGRESS_SLOT_ID)?.previousElementSibling;
+      if (!el || !toolbar) return;
+      setPast(el.getBoundingClientRect().bottom < toolbar.getBoundingClientRect().bottom);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll(); // the page may open part-way down
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+  return [ref, past] as const;
+}
+
+function ProgressBar({ count, total, height }: { count: number; total: number; height: number }) {
+  const complete = count === total;
+  return (
+    <LinearProgress
+      variant="determinate"
+      value={(count / total) * 100}
+      color={complete ? 'success' : 'primary'}
+      aria-label="Guide progress"
+      sx={(t) => ({
+        height,
+        borderRadius: 999,
+        bgcolor: alpha(t.palette.secondary.main, 0.1),
+        ...t.applyStyles('dark', { bgcolor: 'rgba(255,255,255,0.1)' }),
+        '& .MuiLinearProgress-bar': { borderRadius: 999 },
+      })}
+    />
+  );
+}
+
+/** The slim copy that stays pinned under the top bar while the reader scrolls. */
+function StickyProgress({ count, total }: { count: number; total: number }) {
+  // Only rendered after the reader has scrolled, so the top bar (and its slot) exists.
+  const slot = document.getElementById(PROGRESS_SLOT_ID);
+  if (!slot) return null;
+  return createPortal(
+    // A copy of the progress already announced in the guide card, so screen readers skip it.
+    <Box aria-hidden sx={{ borderTop: 1, borderColor: 'divider' }}>
+      <Stack
+        direction="row"
+        sx={{
+          maxWidth: 760,
+          mx: 'auto',
+          px: { xs: 2, sm: 4 },
+          py: 0.75,
+          alignItems: 'center',
+          gap: 1.5,
+        }}
+      >
+        <Typography variant="caption" sx={{ fontWeight: 650, whiteSpace: 'nowrap' }}>
+          {count === total ? 'All steps done' : `${count} of ${total} steps done`}
+        </Typography>
+        <Box sx={{ flex: 1 }}>
+          <ProgressBar count={count} total={total} height={6} />
+        </Box>
+      </Stack>
+    </Box>,
+    slot,
+  );
+}
+
 export function ProgressSummary({ progress }: { progress: StepProgress }) {
   const { count, total, reset } = progress;
   const complete = count === total;
+  const [ref, scrolledPast] = useScrolledPast<HTMLDivElement>();
   return (
-    <Box>
+    <Box ref={ref}>
+      {scrolledPast ? <StickyProgress count={count} total={total} /> : null}
       <Stack
         direction="row"
         sx={{ alignItems: 'center', justifyContent: 'space-between', minHeight: 36, gap: 1 }}
@@ -63,20 +153,9 @@ export function ProgressSummary({ progress }: { progress: StepProgress }) {
           </Typography>
         )}
       </Stack>
-      <LinearProgress
-        variant="determinate"
-        value={(count / total) * 100}
-        color={complete ? 'success' : 'primary'}
-        aria-label="Guide progress"
-        sx={(t) => ({
-          mt: 0.75,
-          height: 8,
-          borderRadius: 999,
-          bgcolor: alpha(t.palette.secondary.main, 0.1),
-          ...t.applyStyles('dark', { bgcolor: 'rgba(255,255,255,0.1)' }),
-          '& .MuiLinearProgress-bar': { borderRadius: 999 },
-        })}
-      />
+      <Box sx={{ mt: 0.75 }}>
+        <ProgressBar count={count} total={total} height={8} />
+      </Box>
     </Box>
   );
 }

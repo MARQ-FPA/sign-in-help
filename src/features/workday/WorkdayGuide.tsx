@@ -1,11 +1,10 @@
 import KeyIcon from '@mui/icons-material/Key';
-import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import { Alert, Box, Link, Stack, Typography } from '@mui/material';
 import { ACCOUNT_NAME, ORGANIZATION_ID } from '../../config';
 import type { Device } from '../../shared/device';
 import { screens } from '../../shared/screens';
-import { scrollToStep, useStepProgress } from '../../shared/useStepProgress';
+import { useStepProgress } from '../../shared/useStepProgress';
 import {
   AllSetCard,
   GuideIntro,
@@ -48,8 +47,8 @@ export function WorkdayGuide({ device, detected, onDeviceChange }: GuideProps) {
   return (
     <Stack spacing={2.5}>
       <GuideIntro
-        title="Workday mobile app"
-        lead="Install Microsoft Authenticator and Workday on your phone, then sign in for the first time. Do the steps in order."
+        title="Authenticator and Workday Guide"
+        lead={`This guide is for people who only have a cell phone. It shows you how to get the Workday app working on your phone for the first time. You will sign in with your new ${ACCOUNT_NAME} username and password. Do the steps in order.`}
       >
         <DevicePicker device={device} detected={detected} onChange={onDeviceChange} />
         <Box sx={{ display: 'grid', gap: 1.25 }}>
@@ -57,9 +56,12 @@ export function WorkdayGuide({ device, detected, onDeviceChange }: GuideProps) {
             Have these ready
           </Typography>
           <OrgIdField dense />
-          <Stack direction="row" sx={{ gap: 1.25, alignItems: 'center', px: 0.5 }}>
-            <KeyIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', px: 0.5 }}>
+            <KeyIcon sx={{ color: 'text.secondary', fontSize: '1.5rem' }} />
+            <Typography
+              variant="body1"
+              sx={{ color: 'text.primary', fontSize: '1.1rem', fontWeight: 500 }}
+            >
               Your new <Ui>{ACCOUNT_NAME}</Ui> username and password
             </Typography>
           </Stack>
@@ -67,7 +69,7 @@ export function WorkdayGuide({ device, detected, onDeviceChange }: GuideProps) {
         <ProgressSummary progress={progress} />
       </GuideIntro>
 
-      <PartHeading part={1} title="Install the apps and log in" />
+      <PartHeading part={1} title="Put the apps on your phone and sign in" />
 
       <StepCard
         {...progress.stepProps(STEP_IDS[0])}
@@ -75,65 +77,107 @@ export function WorkdayGuide({ device, detected, onDeviceChange }: GuideProps) {
         title="Install Microsoft Authenticator"
         tag="Do this first"
       >
-        <P>You need this app to sign in to Workday, so install it before Workday.</P>
+        <P>Workday needs this app to let you sign in. Install it before Workday.</P>
+        <Alert severity="info">
+          Already have Microsoft Authenticator on your phone? Open it once and make sure
+          notifications are allowed, then{' '}
+          <Link
+            component="button"
+            type="button"
+            onClick={() => progress.skipTo(STEP_IDS[1])}
+            sx={{ fontWeight: 650, verticalAlign: 'baseline' }}
+          >
+            skip to step 2
+          </Link>
+          .
+        </Alert>
         <Steps>
           <li>
-            Open the {store} and search for <Screen>Microsoft Authenticator</Screen>. Tap{' '}
-            <Ui>{iphone ? 'Get' : 'Install'}</Ui>.
+            Tap the red <Ui>Get Microsoft Authenticator</Ui> button below. The {store} opens.
           </li>
           <li>
-            Open the Authenticator app. Tap <Ui>Accept</Ui>, then <Ui>Continue</Ui>.
+            {iphone ? (
+              <>
+                Tap <Ui>Get</Ui>. If asked, confirm with Face ID, Touch ID, or your Apple ID
+                password.
+              </>
+            ) : (
+              <>
+                Tap <Ui>Install</Ui>.
+              </>
+            )}
           </li>
           <li>
-            If it asks you to add an account or sign in, tap <Ui>Skip</Ui>. Workday will add it
-            later.
+            Wait for it to finish, then tap <Ui>Open</Ui>.
+          </li>
+          <li>
+            Tap <Ui>Accept</Ui>, then tap <Ui>Continue</Ui>.
+          </li>
+          <li>
+            When the app asks to send you notifications, tap <Ui>Allow</Ui>.{' '}
+            <strong>
+              You must allow notifications, or you will not be able to sign in to Workday.
+            </strong>
+          </li>
+          <li>
+            If the app asks you to add an account or sign in, tap <Ui>Skip</Ui>. Workday adds your
+            account later.
           </li>
         </Steps>
         <StoreButton app="authenticator" device={device} />
-        <Alert severity="warning" icon={<NotificationsActiveIcon />}>
-          When Authenticator asks to send you notifications, tap <Ui>Allow</Ui>. If you don&apos;t,
-          you will not be able to sign in to Workday.
-        </Alert>
         <Screenshots
           shots={[iphone ? screens.authenticatorAppStore : screens.authenticatorGooglePlay]}
         />
       </StepCard>
 
       <StepCard {...progress.stepProps(STEP_IDS[1])} number={2} title="Install Workday">
-        {iphone ? (
-          <P>
-            In the App Store, search for <Screen>Workday</Screen> and tap <Ui>Get</Ui>, then confirm
-            with Face ID, Touch ID, or your Apple ID password. When it finishes, tap <Ui>Open</Ui>.
-          </P>
-        ) : (
-          <P>
-            In the Google Play Store, search for <Screen>Workday</Screen> and tap <Ui>Install</Ui>.
-            When it finishes, tap <Ui>Open</Ui>.
-          </P>
-        )}
-        <StoreButton app="workday" device={device} />
         <Alert severity="info">
           Already have Workday on your phone?{' '}
           <Link
             component="button"
             type="button"
-            onClick={() => scrollToStep(STEP_IDS[3])}
+            onClick={() => progress.skipTo(STEP_IDS[3])}
             sx={{ fontWeight: 650, verticalAlign: 'baseline' }}
           >
             Skip to step 4
           </Link>{' '}
           and sign in with your new {ACCOUNT_NAME} username and password.
         </Alert>
+        <Steps>
+          <li>
+            Tap the red <Ui>Get Workday</Ui> button below. The {store} opens.
+          </li>
+          <li>
+            {iphone ? (
+              <>
+                Tap <Ui>Get</Ui>. If asked, confirm with Face ID, Touch ID, or your Apple ID
+                password.
+              </>
+            ) : (
+              <>
+                Tap <Ui>Install</Ui>.
+              </>
+            )}
+          </li>
+          <li>
+            Wait for it to finish, then tap <Ui>Open</Ui>.
+          </li>
+        </Steps>
+        <StoreButton app="workday" device={device} />
         <Screenshots shots={[iphone ? screens.workdayAppStore : screens.workdayGooglePlay]} />
       </StepCard>
 
-      <StepCard {...progress.stepProps(STEP_IDS[2])} number={3} title="Log in to Workday">
+      <StepCard {...progress.stepProps(STEP_IDS[2])} number={3} title="Enter the Organization ID">
         <Steps>
           <li>
-            A <Screen>Welcome</Screen> screen appears. Tap <Ui>Log In</Ui>.
+            On the <Screen>Welcome</Screen> screen, tap <Ui>Log In</Ui> at the bottom.
           </li>
           <li>
-            When asked for the Organization ID, type <Ui>{ORGANIZATION_ID}</Ui> and tap <Ui>Go</Ui>.
+            In the Organization ID box, type <Ui>{ORGANIZATION_ID}</Ui>. Or tap <Ui>Copy</Ui> below,
+            then press and hold the box and tap <Ui>Paste</Ui>.
+          </li>
+          <li>
+            Tap <Ui>Go</Ui>.
           </li>
         </Steps>
         <OrgIdField />
@@ -141,30 +185,36 @@ export function WorkdayGuide({ device, detected, onDeviceChange }: GuideProps) {
       </StepCard>
 
       <StepCard {...progress.stepProps(STEP_IDS[3])} number={4} title="Sign in">
-        <P>
-          Sign in with your new <Ui>{ACCOUNT_NAME}</Ui> username and password.
-        </P>
-        <Alert severity="info" icon={<KeyIcon />}>
-          Your password may fill in automatically, but it might not be right. The first time you
-          sign in, type your password in yourself.
-        </Alert>
+        <Steps>
+          <li>
+            You are still in the Workday app. A Microsoft <Screen>Sign in</Screen> screen appears.
+          </li>
+          <li>
+            Type your new <Ui>{ACCOUNT_NAME}</Ui> username, then tap <Ui>Next</Ui>.
+          </li>
+          <li>
+            Type your password yourself, then tap <Ui>Sign in</Ui>. Do not use a password your phone
+            fills in for you. It may be the wrong one.
+          </li>
+        </Steps>
         <Screenshots shots={[screens.microsoftSignIn, screens.microsoftPassword]} />
         <Typography variant="body2" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
-          Next, Workday will ask you to set up Microsoft Authenticator.
+          Workday now asks you to set up Microsoft Authenticator. Keep going with Part 2.
         </Typography>
       </StepCard>
 
-      <PartHeading part={2} title="Set up Microsoft Authenticator" tag="First time only">
-        After you sign in, Workday walks you through these screens.
+      <PartHeading part={2} title="Connect Authenticator to Workday" tag="First time only">
+        After you sign in, Workday shows these screens. You only do this once.
       </PartHeading>
 
       <StepCard {...progress.stepProps(STEP_IDS[4])} number={5} title="Start setup">
         <Steps>
           <li>
-            On <Screen>More information required</Screen>, tap <Ui>Next</Ui>.
+            On the <Screen>More information required</Screen> screen, tap <Ui>Next</Ui>.
           </li>
           <li>
-            On <Screen>Start by getting the app</Screen>, tap <Ui>Next</Ui>. You already have it.
+            On the <Screen>Start by getting the app</Screen> screen, tap <Ui>Next</Ui>. You already
+            have the app.
           </li>
         </Steps>
       </StepCard>
@@ -172,9 +222,12 @@ export function WorkdayGuide({ device, detected, onDeviceChange }: GuideProps) {
       <StepCard {...progress.stepProps(STEP_IDS[5])} number={6} title="Pair your account">
         <Steps>
           <li>
-            On <Screen>Set up your account in the app</Screen>, tap the blue link{' '}
-            <Ui>Pair your account to the app</Ui>. If asked, tap <Ui>Open</Ui>. Authenticator adds
-            your account by itself.
+            On the <Screen>Set up your account in the app</Screen> screen, tap the blue link{' '}
+            <Ui>Pair your account to the app</Ui>.
+          </li>
+          <li>
+            If your phone asks to open Authenticator, tap <Ui>Open</Ui>. Authenticator adds your
+            account by itself. You do not need to type anything.
           </li>
           <li>
             Go back to Workday:{' '}
@@ -186,8 +239,10 @@ export function WorkdayGuide({ device, detected, onDeviceChange }: GuideProps) {
               <>
                 tap your phone&apos;s <Ui>Back</Ui> button.
               </>
-            )}{' '}
-            Then tap <Ui>Next</Ui>.
+            )}
+          </li>
+          <li>
+            Tap <Ui>Next</Ui>.
           </li>
         </Steps>
         <Screenshots shots={[screens.authenticatorPairLink]} />
@@ -196,38 +251,45 @@ export function WorkdayGuide({ device, detected, onDeviceChange }: GuideProps) {
       <StepCard {...progress.stepProps(STEP_IDS[6])} number={7} title="Approve your first sign-in">
         <Steps>
           <li>
-            On <Screen>Let&apos;s try it out</Screen>, Workday shows a 2-digit number. Remember it.
+            Workday shows a <Screen>Let&apos;s try it out</Screen> screen with a 2-digit number.
+            Remember the number.
           </li>
+          <li>A notification from Authenticator appears at the top of your screen. Tap it.</li>
           <li>
-            A notification from Authenticator pops up. Tap it, type in the number, and tap{' '}
-            <Ui>Approve</Ui>. Confirm with {confirmWith}.
+            Type the 2-digit number, then tap <Ui>Approve</Ui>.
           </li>
+          <li>If asked, confirm with {confirmWith}.</li>
           <li>
-            Go back to Workday. You will see <Screen>Notification approved</Screen>. Tap{' '}
-            <Ui>Next</Ui>, then <Ui>Done</Ui>.
+            Go back to Workday. When you see <Screen>Notification approved</Screen>, tap{' '}
+            <Ui>Next</Ui>, then tap <Ui>Done</Ui>.
           </li>
         </Steps>
         <Screenshots shots={[screens.authenticatorApprove]} />
       </StepCard>
 
-      <AllSetCard>Workday will open. You only do Part 2 once.</AllSetCard>
+      <AllSetCard>Workday opens. You are done. You only do Part 2 once.</AllSetCard>
 
       <InfoCard title="Signing in from now on" icon={<VerifiedUserIcon />}>
-        <P>
-          Sometimes Workday will ask you to approve your sign-in. A number appears on the screen.
-          Tap the Authenticator notification, type in the number, and tap <Ui>Approve</Ui>.
-        </P>
+        <P>Sometimes Workday asks you to approve your sign-in. When it does:</P>
+        <Steps>
+          <li>Look at the number on the Workday screen.</li>
+          <li>Tap the Authenticator notification.</li>
+          <li>
+            Type the number, then tap <Ui>Approve</Ui>.
+          </li>
+        </Steps>
         <Typography variant="subtitle1" component="h3" sx={{ mt: 0.5 }}>
-          Having trouble with the 2-digit codes?
+          The number is not working?
         </Typography>
         <Steps>
           <li>
-            Tap <Ui>Sign in another way</Ui>, then <Ui>Use a verification code</Ui>.
+            In Workday, tap <Ui>Sign in another way</Ui>.
           </li>
           <li>
-            Open Authenticator, tap your {ACCOUNT_NAME} account, and type in the 6-digit code it
-            shows.
+            Tap <Ui>Use a verification code</Ui>.
           </li>
+          <li>Open Authenticator and tap your {ACCOUNT_NAME} account.</li>
+          <li>Type the 6-digit code it shows into Workday.</li>
         </Steps>
       </InfoCard>
 

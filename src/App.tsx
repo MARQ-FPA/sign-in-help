@@ -20,18 +20,19 @@ import { useGuide, type GuideId } from './shared/useGuide';
 import { TraustLogo } from './shared/components/TraustLogo';
 import { ColorModeToggle } from './shared/components/ColorModeToggle';
 import { GuidePicker, type GuideOption } from './shared/components/Pickers';
+import { PROGRESS_SLOT_ID } from './shared/components/GuideLayout';
 
 const GUIDE_OPTIONS: GuideOption<GuideId>[] = [
   {
     value: 'workday',
     title: 'Workday app',
-    subtitle: 'Sign in on your phone',
+    subtitle: 'If you only have a cell phone',
     icon: <SmartphoneIcon fontSize="small" />,
   },
   {
     value: 'mfa',
     title: 'Authenticator',
-    subtitle: 'For company websites',
+    subtitle: 'If you have a computer and a cell phone',
     icon: <LaptopIcon fontSize="small" />,
   },
 ];
@@ -76,6 +77,8 @@ export function App() {
             <ColorModeToggle />
           </Stack>
         </Toolbar>
+        {/* The guide puts a slim progress bar here once its own scrolls out of view. */}
+        <Box id={PROGRESS_SLOT_ID} />
       </AppBar>
 
       <Box component="main" sx={{ flex: 1 }}>
@@ -84,13 +87,12 @@ export function App() {
           sx={{ maxWidth: 760, px: { xs: 1.5, sm: 3 }, pt: { xs: 3, sm: 5 }, pb: 6 }}
         >
           <Box component="header" sx={{ px: { xs: 0.5, sm: 1 }, mb: 2.5 }}>
-            <Typography variant="overline" component="p" sx={{ color: 'primary.main' }}>
-              Sign-in help
-            </Typography>
-            <Typography variant="h1">Get signed in</Typography>
+            <Typography variant="h1">Getting Signed In</Typography>
             <Typography variant="body1" sx={{ mt: 1, color: 'text.secondary', maxWidth: 560 }}>
               Step-by-step help for the Workday mobile app and Microsoft Authenticator. Pick a
-              guide, then your phone.
+              guide, then your phone. <strong>Keep this page open</strong> while you work. It
+              remembers the steps you have marked done. A finished step folds up; to see it again,
+              tap its <strong>Step done</strong> button.
             </Typography>
           </Box>
 

@@ -37,6 +37,13 @@ export const STORE_LINKS = {
   },
 } as const;
 
+/** A company website used as the example in the Authenticator guide. */
+export const EXAMPLE_SITE = {
+  name: 'Outlook on the web',
+  href: 'https://outlook.office.com',
+  label: 'outlook.office.com',
+} as const;
+
 /** Where people can review their registered sign-in methods later. */
 export const MY_SIGN_INS_URL = 'https://mysignins.microsoft.com/security-info';
 
@@ -48,9 +55,5 @@ export const MICROSOFT_REFERENCES = [
   {
     label: 'Add your accounts to Microsoft Authenticator',
     href: 'https://support.microsoft.com/en-us/authenticator/how-to-add-your-accounts-to-microsoft-authenticator',
-  },
-  {
-    label: 'Microsoft Entra MFA licensing',
-    href: 'https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mfa-licensing',
   },
 ] as const;

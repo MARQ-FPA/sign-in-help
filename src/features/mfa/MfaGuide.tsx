@@ -2,7 +2,6 @@ import ChecklistIcon from '@mui/icons-material/Checklist';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutlined';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
-import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import {
@@ -15,7 +14,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { MICROSOFT_REFERENCES, MY_SIGN_INS_URL } from '../../config';
+import { EXAMPLE_SITE, MICROSOFT_REFERENCES, MY_SIGN_INS_URL } from '../../config';
 import { DEVICE_LABEL, type Device } from '../../shared/device';
 import { screens } from '../../shared/screens';
 import { useStepProgress } from '../../shared/useStepProgress';
@@ -36,11 +35,11 @@ const STEP_IDS = ['mfa-install', 'mfa-computer', 'mfa-link', 'mfa-confirm'] as c
 
 const PROBLEMS = [
   {
-    title: 'No setup prompt',
+    title: 'I never see "Keep your account secure"',
     body: (
       <>
-        Your account may already have MFA registered. If you are required to register but do not see
-        the prompt, contact the IT Help Desk. Do not create a personal Microsoft account.
+        Your account may already be set up. If you were told to set it up and still do not see this
+        screen, contact the IT Help Desk. Do not create a personal Microsoft account.
       </>
     ),
   },
@@ -48,30 +47,39 @@ const PROBLEMS = [
     title: 'The QR code will not scan',
     body: (
       <>
-        In the browser, select <Ui>Can&apos;t scan image</Ui> (if shown), then enter the code and
-        URL it gives you in Authenticator by hand. Never share your QR code or setup secret.
+        On your computer, click <Ui>Can&apos;t scan image</Ui> (if you see it). Type the code and
+        web address it shows into Authenticator on your phone. Never share your QR code or that code
+        with anyone.
       </>
     ),
   },
   {
-    title: 'No approval notification',
+    title: 'My phone does not get a notification',
     body: (
       <>
-        Check that notifications are on and your phone has internet, then open Authenticator
-        directly. Make sure the right work account is listed.
+        Make sure notifications are turned on for Authenticator and your phone is on Wi-Fi or mobile
+        data. Then open Authenticator yourself and check that your work account is listed.
       </>
     ),
   },
   {
-    title: 'An approval request you did not expect',
+    title: 'I got a request I did not start',
     body: (
       <>
-        Tap <Ui>Deny</Ui> or ignore the request, and report it to the IT Help Desk. Do not approve
-        sign-ins that you did not start.
+        Tap <Ui>Deny</Ui> (or ignore it) and tell the IT Help Desk. Only tap <Ui>Approve</Ui> when
+        you just tried to sign in yourself.
       </>
     ),
   },
 ];
+
+function ExampleSiteLink() {
+  return (
+    <Link href={EXAMPLE_SITE.href} target="_blank" rel="noopener noreferrer">
+      {EXAMPLE_SITE.label}
+    </Link>
+  );
+}
 
 interface GuideProps {
   device: Device;
@@ -87,12 +95,14 @@ export function MfaGuide({ device, detected, onDeviceChange }: GuideProps) {
   return (
     <Stack spacing={2.5}>
       <GuideIntro
-        title="Set up Microsoft Authenticator"
+        title="Microsoft Authenticator Guide"
         lead={
           <>
-            When you sign in to a company website with your work Microsoft account, Microsoft shows{' '}
-            <Screen>Keep your account secure</Screen> when MFA setup is required. These steps
-            connect Microsoft Authenticator on your phone.
+            This guide is for people who have a computer and a cell phone. It shows you how to put
+            the Microsoft Authenticator app on your phone so you can sign in to company websites on
+            your computer, such as {EXAMPLE_SITE.name} (<ExampleSiteLink />
+            ). Use it when a company website shows a <Screen>Keep your account secure</Screen>{' '}
+            screen. Do the steps in order.
           </>
         }
       >
@@ -100,14 +110,13 @@ export function MfaGuide({ device, detected, onDeviceChange }: GuideProps) {
         <ProgressSummary progress={progress} />
       </GuideIntro>
 
-      <InfoCard title="Before you begin" icon={<ChecklistIcon />}>
+      <InfoCard title="Have these ready" icon={<ChecklistIcon />}>
         <Bullets>
           <li>
-            Have your phone <Ui>and a separate computer</Ui>. You start by signing in to the company
-            website on the computer.
+            You need your phone <Ui>and a computer</Ui>. You use both during setup.
           </li>
-          <li>Know your work Microsoft account email address and password.</li>
-          <li>Make sure your phone has internet access and can receive notifications.</li>
+          <li>Know your work email address and password.</li>
+          <li>Make sure your phone is on Wi-Fi or mobile data.</li>
         </Bullets>
       </InfoCard>
 
@@ -117,29 +126,42 @@ export function MfaGuide({ device, detected, onDeviceChange }: GuideProps) {
         title="Install the app on your phone"
         tag={phone}
       >
+        <Alert severity="info">
+          Already have Microsoft Authenticator on your phone?{' '}
+          <Link
+            component="button"
+            type="button"
+            onClick={() => progress.skipTo(STEP_IDS[1])}
+            sx={{ fontWeight: 650, verticalAlign: 'baseline' }}
+          >
+            Skip to step 2
+          </Link>
+          . In step 3, you will add your work account to it.
+        </Alert>
         <Steps>
-          <li>Open the {iphone ? 'App Store' : 'Google Play Store'}.</li>
           <li>
-            Search for <Screen>Microsoft Authenticator</Screen>.
+            On your phone, tap the red <Ui>Get Microsoft Authenticator</Ui> button below.
           </li>
-          <li>Choose the app published by Microsoft Corporation.</li>
           <li>
             {iphone ? (
               <>
-                Tap <Ui>Get</Ui> (or the download icon), then <Ui>Open</Ui>.
+                Tap <Ui>Get</Ui> (or the download icon).
               </>
             ) : (
               <>
-                Tap <Ui>Install</Ui>, then <Ui>Open</Ui>.
+                Tap <Ui>Install</Ui>.
               </>
             )}
           </li>
+          <li>
+            Wait for it to finish, then tap <Ui>Open</Ui>.
+          </li>
+          <li>
+            If the app asks to send you notifications, tap <Ui>Allow</Ui>.
+          </li>
+          <li>If the app asks you to set a passcode or screen lock on your phone, set one.</li>
         </Steps>
         <StoreButton app="authenticator" device={device} />
-        <Alert severity="info" icon={<NotificationsActiveIcon />}>
-          Allow notifications when asked, and allow camera access when you scan the setup QR code.
-          The app may ask you to set a screen lock on your phone before you continue.
-        </Alert>
       </StepCard>
 
       <StepCard
@@ -150,22 +172,26 @@ export function MfaGuide({ device, detected, onDeviceChange }: GuideProps) {
       >
         <Steps>
           <li>
-            On your computer, open the company website you are trying to use and sign in with your
-            company Microsoft email address and password.
+            On your computer, open a company website, such as {EXAMPLE_SITE.name} (
+            <ExampleSiteLink />
+            ).
+          </li>
+          <li>Sign in with your work email address and password.</li>
+          <li>
+            When you see <Screen>Keep your account secure</Screen>, click <Ui>Next</Ui>.
           </li>
           <li>
-            When Microsoft shows <Screen>Keep your account secure</Screen>, select <Ui>Next</Ui> and
-            follow the prompts for Microsoft Authenticator. If asked, choose <Ui>Next</Ui> on the
-            app installation screen after installing the app.
+            If it asks you to get the app, click <Ui>Next</Ui>. You already have the app.
           </li>
           <li>
-            Leave the browser open on <Screen>Set up your account</Screen>. Select <Ui>Next</Ui> to
-            show the QR code, and keep it on screen while you open Authenticator on your phone.
+            When you see <Screen>Set up your account</Screen>, click <Ui>Next</Ui>. A QR code (a
+            black-and-white square) appears.
           </li>
+          <li>Leave the QR code on your computer screen. Pick up your phone for the next step.</li>
         </Steps>
         <Alert severity="warning" icon={<QrCode2Icon />}>
-          Do not scan the QR code with your regular Camera app. Scan it from inside Authenticator
-          (next step).
+          Do not scan the QR code with your phone&apos;s Camera app. You will scan it from inside
+          Authenticator in the next step.
         </Alert>
       </StepCard>
 
@@ -175,49 +201,42 @@ export function MfaGuide({ device, detected, onDeviceChange }: GuideProps) {
         title={`Link your account on your ${phone}`}
         tag="Phone"
       >
-        {iphone ? (
-          <Steps>
-            <li>
-              Open Microsoft Authenticator. If you see a welcome screen, follow the prompts and
-              choose <Ui>Add account</Ui>. If you already use the app, tap the <Ui>+</Ui> button.
-            </li>
-            <li>
-              Tap <Ui>Work or school account</Ui>, then <Ui>Scan QR code</Ui>.
-            </li>
-            <li>
-              Point your iPhone camera at the QR code on your computer. When your work account
-              appears in the app, go back to the computer and select <Ui>Next</Ui>.
-            </li>
-            <li>
-              When a test notification appears, enter or select the matching number shown on your
-              computer, then tap <Ui>Approve</Ui>. Use Face ID, Touch ID, or your passcode if asked.
-            </li>
-          </Steps>
-        ) : (
-          <Steps>
-            <li>
-              Open Microsoft Authenticator. Complete the welcome prompts, or tap <Ui>+</Ui> if an
-              account is already listed.
-            </li>
-            <li>
-              Select <Ui>Work or school account</Ui>, then <Ui>Scan QR code</Ui>.
-            </li>
-            <li>
-              Allow camera access and scan the QR code on your computer. Once the account appears in
-              the app, select <Ui>Next</Ui> on your computer.
-            </li>
-            <li>
-              Enter or select the number shown on your computer when asked, then tap{' '}
-              <Ui>Approve</Ui>. Unlock your phone or the app if asked.
-            </li>
-          </Steps>
-        )}
+        <Steps>
+          <li>
+            Open <Ui>Microsoft Authenticator</Ui> on your phone.
+          </li>
+          <li>
+            If you see a welcome screen, tap through it until you see <Ui>Add account</Ui>, then tap
+            it. If the app already shows an account, tap the <Ui>+</Ui> button instead.
+          </li>
+          <li>
+            Tap <Ui>Work or school account</Ui>.
+          </li>
+          <li>
+            Tap <Ui>Scan QR code</Ui>. If the app asks to use your camera, tap <Ui>Allow</Ui>.
+          </li>
+          <li>
+            Point your phone at the QR code on your computer screen. Hold it still until your work
+            account appears in the app.
+          </li>
+          <li>
+            On your computer, click <Ui>Next</Ui>.
+          </li>
+          <li>
+            Your computer shows a number, and your phone shows a notification. Type the number on
+            your phone, then tap <Ui>Approve</Ui>.
+          </li>
+          <li>
+            If asked,{' '}
+            {iphone ? 'confirm with Face ID, Touch ID, or your passcode.' : 'unlock your phone.'}
+          </li>
+        </Steps>
         <Box>
           <Typography variant="subtitle2" component="p" sx={{ mb: 1, color: 'text.secondary' }}>
             What the screens look like
           </Typography>
           <Screenshots
-            layout="scroll"
+            layout="fit"
             shots={[screens.mfaChooseAccount, screens.mfaScanQr, screens.mfaApprove]}
           />
         </Box>
@@ -237,22 +256,24 @@ export function MfaGuide({ device, detected, onDeviceChange }: GuideProps) {
         </Alert>
       </StepCard>
 
-      <StepCard {...progress.stepProps(STEP_IDS[3])} number={4} title="Confirm setup is complete">
+      <StepCard {...progress.stepProps(STEP_IDS[3])} number={4} title="Finish on your computer">
+        <Steps>
+          <li>
+            On your computer, click <Ui>Next</Ui>. If you see <Ui>Done</Ui>, click it.
+          </li>
+          <li>The website finishes signing you in.</li>
+        </Steps>
         <Bullets>
           <li>
-            On the computer, finish the test approval and select <Ui>Next</Ui> or <Ui>Done</Ui> as
-            prompted. The company site should then finish signing you in.
+            From now on, when you sign in, your phone may ask you to approve. Only tap{' '}
+            <Ui>Approve</Ui> when you just tried to sign in yourself.
           </li>
           <li>
-            For a final test, sign out and sign in again when convenient. Only approve a prompt that
-            you started yourself.
-          </li>
-          <li>
-            You can review your sign-in methods later at{' '}
+            Optional: you can see your sign-in methods at{' '}
             <Link href={MY_SIGN_INS_URL} target="_blank" rel="noopener noreferrer">
               mysignins.microsoft.com
             </Link>
-            . You do not need to start setup there.
+            . You do not need to go there to finish setup.
           </li>
         </Bullets>
       </StepCard>

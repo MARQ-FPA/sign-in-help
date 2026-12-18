@@ -11,7 +11,7 @@ export function HelpCard({ denyTip = true }: { denyTip?: boolean }) {
   return (
     <InfoCard title="Having trouble signing in?" icon={<SupportAgentIcon />}>
       <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-        Contact the IT Help Desk.
+        First, wait a minute or two and try again. Still stuck? Contact the IT Help Desk.
       </Typography>
       {HELP_DESK_PHONE || HELP_DESK_EMAIL ? (
         <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 1.25 }}>

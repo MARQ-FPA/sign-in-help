@@ -17,15 +17,19 @@ function renderApp() {
 describe('guide picker', () => {
   it('opens the Workday guide by default', () => {
     renderApp();
-    expect(screen.getByRole('heading', { name: 'Workday mobile app' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Authenticator and Workday Guide' }),
+    ).toBeInTheDocument();
     expect(screen.getAllByText(ORGANIZATION_ID).length).toBeGreaterThan(0);
   });
 
   it('switches to the Authenticator guide and records it in the hash', () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Authenticator For company websites/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Authenticator If you have a computer and a cell phone/ }),
+    );
     expect(
-      screen.getByRole('heading', { name: 'Set up Microsoft Authenticator' }),
+      screen.getByRole('heading', { name: 'Microsoft Authenticator Guide' }),
     ).toBeInTheDocument();
     expect(window.location.hash).toBe('#mfa');
   });
@@ -34,7 +38,7 @@ describe('guide picker', () => {
     window.history.replaceState(null, '', '/#mfa');
     renderApp();
     expect(
-      screen.getByRole('heading', { name: 'Set up Microsoft Authenticator' }),
+      screen.getByRole('heading', { name: 'Microsoft Authenticator Guide' }),
     ).toBeInTheDocument();
   });
 });
